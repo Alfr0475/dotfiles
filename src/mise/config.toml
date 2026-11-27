@@ -25,6 +25,7 @@ peco = "latest"
 ghq = "latest"
 gh = "latest"      # GitHub CLI（ghq とは別物。PR / issue の操作）
 op = "latest"      # 1Password CLI（make ssh が config.local と公開鍵を書き出す。docs/ssh.md）
+aws-cli = "latest" # AWS CLI v2（認証情報は ~/.aws/ に置き、リポジトリには入れない）
 "github:lambdalisue/cclens" = "latest"  # Claude Code のログ解析（docs/claude.md）
 usage = "latest"   # mise の zsh 補完（_mise）が実行時に呼ぶ（docs/zsh.md）
 
