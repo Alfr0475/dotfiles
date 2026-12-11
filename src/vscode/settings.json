@@ -1,5 +1,6 @@
 {
     "security.workspace.trust.untrustedFiles": "open",
     "editor.wordWrap": "on",
-    "workbench.startupEditor": "none"
+    "workbench.startupEditor": "none",
+    "claudeCode.preferredLocation": "panel"
 }
