@@ -1,0 +1,12 @@
+{
+  "title": "Claude 採用窓口",
+  "queries": ["Claude", "Anthropic"],
+  "windowStartHour": 7,
+  "minLikes": 20,
+  "minBookmarks": 5,
+  "maxPages": 8,
+  "fxLimit": 60,
+  "maxCandidates": 25,
+  "maxCards": 10,
+  "maxPhotos": 4
+}

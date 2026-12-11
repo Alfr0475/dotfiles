@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude 採用窓口</title>
+<meta name="claude:search" content="X に流れた Claude 関連の日本語ポストを毎朝カードにして並べる受付箱。カードごとに未読・読了・検討・採用・見送りの状態を付け、絞り込み、採用相談の文面をコピーできる。白地に黒の索引カードが並ぶ、カード目録のような作業画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かな作業道具。毎朝 10 枚を手早く仕分ける
+   IDEA: 図書館のカード目録。1 件 1 枚の索引カードに番号と分類印が付く
+   PICTURE: カードの束そのもの。上の帯に今朝の受付件数
+   COLOUR and TYPE: 白・黒・コンクリート灰、「すぐ使える」の印だけ安全黄。Hanken Grotesk + Noto Sans JP
+   LAYOUT: 上に受付の帯と絞り込み、下にカードを 1〜2 列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ecebe6);--sub:light-dark(#5c5c58,#a9a8a2);--plane:light-dark(#ecece8,#262624);--line:light-dark(#d8d8d4,#3a3a37);--hi:#ffe600;--card:light-dark(#fff,#20201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hanken Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--plane);padding-bottom:20px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.run{color:var(--sub);margin:0}
+.run b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.chip{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #3a7bd5;outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.note{margin:14px 0 0;font-size:14px;color:var(--sub)}
+main.band{padding-top:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.card.dim{opacity:.62}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.no{font-weight:700;color:var(--ink);font-size:15px}
+.tier{font-size:13px;padding:2px 8px;border-radius:3px;background:var(--plane);color:var(--ink);white-space:nowrap}
+.tier.t1{background:var(--hi);color:#141414;font-weight:700}
+.card h2{font-size:19px;line-height:1.35;margin:0}
+.meta{font-size:14px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
+.meta span{white-space:nowrap}
+.card p{margin:0}
+.lbl{font-size:13px;font-weight:700;color:var(--sub);margin-top:4px}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.md ul{margin:2px 0 0;padding-left:1.2em;font-size:15px}
+.decide{background:var(--plane);border-radius:4px;padding:10px 12px;font-size:15px}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+a{color:inherit;text-underline-offset:3px}
+.status{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:6px 0 0}
+.status label{display:flex;align-items:center;gap:5px;font-size:14px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;cursor:pointer}
+.status input{accent-color:var(--ink);margin:0}
+.status label:has(input:checked){border-color:var(--ink);font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.ok{font-size:13px;color:var(--sub)}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink);min-height:70px}
+.adopted{font-size:14px;border-left:3px solid var(--hi);padding-left:10px}
+.empty{padding:48px 0;color:var(--sub)}
+.card:target{outline:3px solid var(--hi)}
+@media(max-width:600px){.md{grid-template-columns:1fr}.card{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Claude 採用窓口</h1>
+  <p class="run" id="run">読み込み中…</p>
+  <div class="bar" id="bar" role="group" aria-label="状態で絞り込む"></div>
+  <div class="bar">
+    <select id="tierSel" aria-label="判定で絞り込む">
+      <option value="">判定：すべて</option><option value="1">すぐ使える</option><option value="2">検討の価値あり</option><option value="3">参考</option>
+    </select>
+    <select id="daySel" aria-label="追加した日で絞り込む"><option value="">追加した日：すべて</option></select>
+  </div>
+  <p class="note" id="note" hidden></p>
+</div></header>
+<main class="band"><div class="wrap"><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>この条件のカードはありません。</p></div></main>
+<script>
+{
+const STATES=["未読","読了","検討","採用","見送り"];
+const TIER={1:"すぐ使える",2:"検討の価値あり",3:"参考"};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>typeof u==="string"&&u.startsWith("https://")?u:"";
+let cards=[],runs=[],site={},db=null,canWrite=true;
+let filt={status:"未読",tier:"",day:""};
+try{const s=JSON.parse(localStorage.getItem("scout-filter")||"null");if(s)filt=Object.assign(filt,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("scout-filter",JSON.stringify(filt))}catch(e){}};
+
+function note(t){const n=$("#note");n.textContent=t||"";n.hidden=!t}
+
+function renderBar(){
+  const n={};for(const c of cards){const s=c.status||"未読";n[s]=(n[s]||0)+1}
+  $("#bar").innerHTML=[...STATES,"すべて"].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${filt.status===s}">${s} ${s==="すべて"?cards.length:(n[s]||0)}</button>`).join("");
+  const days=[...new Set(cards.map(c=>c.addedOn).filter(Boolean))].sort().reverse();
+  $("#daySel").innerHTML=`<option value="">追加した日：すべて</option>`+days.map(d=>`<option ${d===filt.day?"selected":""}>${esc(d)}</option>`).join("");
+  $("#tierSel").value=filt.tier;
+}
+
+function renderRun(){
+  const r=runs[0];
+  if(!r){$("#run").textContent=cards.length?"":"まだカードがありません。毎朝 7:00 に追加されます。";return}
+  const s=r.stats||{};
+  const rest=(r.overflow??0)>0?`、枠に入らなかったもの ${esc(r.overflow)} 件`:"";
+  $("#run").innerHTML=`<b>${esc(r.id)}</b> の朝に <b>${esc(r.shown??0)} 枚</b>追加。足切りを通った ${esc(s.passedBookmarks??"-")} 件のうち上位 ${esc(s.output??"-")} 件を判定（除外 ${esc(r.excluded??0)} 件${rest}）。判定に回らなかったもの ${esc(s.overflow??0)} 件。`;
+}
+
+function list(a){return Array.isArray(a)&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>なし</p>"}
+
+function cardHtml(c){
+  const st=c.status||"未読",t=Number(c.tier)||3;
+  const rel=(c.related||[]).map(n=>`<a href="#c${esc(n)}">#${esc(n)}</a>`).join(" ");
+  const adopted=c.adoptedCommit?`<p class="adopted">採用：<a href="${esc(url(c.adoptedCommit))}">${esc(c.adoptedNote||c.adoptedCommit)}</a></p>`:"";
+  return `<article class="card${st==="見送り"||st==="読了"?" dim":""}" id="c${esc(c.no)}" data-id="${esc(c.id)}">
+  <div class="top"><span class="no">#${esc(c.no)}</span><span class="tier t${t}">${TIER[t]}</span><span>${esc(c.addedOn)} 追加</span></div>
+  <h2>${esc(c.title)}</h2>
+  <div class="meta"><span>${esc(c.author?.name)} @${esc(c.author?.screenName)}</span><span>${esc((c.postedAt||"").slice(0,16).replace("T"," "))}</span><span>♥ ${esc(c.likes)}</span><span>BM ${esc(c.bookmarks)}</span></div>
+  <p>${esc(c.summary)}</p>
+  ${c.findings?`<div class="lbl">ポストを読んで分かったこと</div><p>${esc(c.findings)}</p>`:""}
+  <div class="md"><div><div class="lbl">メリット</div>${list(c.merits)}</div><div><div class="lbl">デメリット</div>${list(c.demerits)}</div></div>
+  ${c.decide?`<div class="decide"><b>決めること：</b>${esc(c.decide)}</div>`:""}
+  <div class="links">${url(c.url)?`<a href="${esc(c.url)}">元ポスト</a>`:""}${url(c.quoteUrl)?`<a href="${esc(c.quoteUrl)}">引用先</a>`:""}${rel?`<span>関連 ${rel}</span>`:""}</div>
+  ${adopted}
+  <fieldset class="status"><legend class="lbl">状態</legend>${STATES.map(s=>`<label><input type="radio" name="s-${esc(c.id)}" value="${s}" ${s===st?"checked":""} ${canWrite?"":"disabled"}>${s}</label>`).join("")}</fieldset>
+  <details><summary class="lbl">メモ</summary><textarea data-memo aria-label="メモ" ${canWrite?"":"disabled"}>${esc(c.memo)}</textarea></details>
+  <div class="acts"><button class="btn" data-consult>採用相談をコピー</button><span class="ok" aria-live="polite"></span></div>
+</article>`;
+}
+
+function render(){
+  renderBar();renderRun();
+  const shown=cards.filter(c=>(filt.status==="すべて"||(c.status||"未読")===filt.status)&&(!filt.tier||String(c.tier)===filt.tier)&&(!filt.day||c.addedOn===filt.day));
+  const focused=document.activeElement?.closest?.(".card")?.dataset.id;
+  if(focused&&document.activeElement.matches("textarea"))return; // 入力中は描き直さない
+  $("#grid").innerHTML=shown.map(cardHtml).join("");
+  $("#empty").hidden=shown.length>0;
+  if(location.hash){document.getElementById(location.hash.slice(1))?.scrollIntoView()}
+}
+
+function consultText(c){
+  const L=[`Claude 採用窓口のカード #${c.no} について採用を相談したい。`,"",`## ${c.title}`,c.summary||""];
+  if(c.findings)L.push("","### ポストを読んで分かったこと",c.findings);
+  L.push("","### メリット",...(c.merits||["なし"]).map(x=>"- "+x),"","### デメリット",...(c.demerits||["なし"]).map(x=>"- "+x));
+  if(c.decide)L.push("","### 決めてほしい点",c.decide);
+  L.push("","### 元ポスト",c.url||"");if(c.quoteUrl)L.push("引用先："+c.quoteUrl);
+  if(c.memo)L.push("","### 自分のメモ",c.memo);
+  L.push("",`カード番号：${c.no}／ポスト ID：${c.id}／Artifact slug：${site.slug||"（不明。タイトル「Claude 採用窓口」で探す）"}`,
+    "dotfiles を変えたら、claude-scout スキル（src/claude/skills/claude-scout/SKILL.md）の「採用相談を受けたとき」の手順でこのカードを「採用」にし、コミットの URL を残すこと。");
+  return L.join("\n");
+}
+
+document.addEventListener("click",async e=>{
+  const chip=e.target.closest(".chip");
+  if(chip){filt.status=chip.dataset.s;save();render();return}
+  const b=e.target.closest("[data-consult]");
+  if(b){
+    const card=b.closest(".card"),c=cards.find(x=>x.id===card.dataset.id),ok=card.querySelector(".ok");
+    try{await navigator.clipboard.writeText(consultText(c));ok.textContent="コピーしました。dotfiles の Claude Code に貼ってください。"}
+    catch(err){ok.textContent="コピーできませんでした。";const t=document.createElement("textarea");t.value=consultText(c);t.readOnly=true;card.appendChild(t);t.select()}
+  }
+});
+$("#tierSel").addEventListener("change",e=>{filt.tier=e.target.value;save();render()});
+$("#daySel").addEventListener("change",e=>{filt.day=e.target.value;save();render()});
+
+async function write(id,patch){
+  if(!db)return;
+  try{await db.doc("cards/"+id).update(Object.assign({updatedAt:new Date().toISOString()},patch))}
+  catch(err){if(err&&err.code==="invalid_argument"){canWrite=false;note("このページでは状態を変えられません（閲覧のみ）。")}else note("保存できませんでした。少し待ってからもう一度試してください。")}
+}
+document.addEventListener("change",e=>{
+  const r=e.target.closest(".status input");
+  if(r){const id=r.closest(".card").dataset.id;const c=cards.find(x=>x.id===id);if(c&&c.status!==r.value){write(id,{status:r.value})}}
+});
+const memoTimers={};
+document.addEventListener("input",e=>{
+  if(!e.target.matches("[data-memo]"))return;
+  const id=e.target.closest(".card").dataset.id,v=e.target.value;
+  clearTimeout(memoTimers[id]);memoTimers[id]=setTimeout(()=>write(id,{memo:v}),800);
+});
+document.addEventListener("focusout",e=>{if(e.target.matches("[data-memo]"))setTimeout(render,50)});
+addEventListener("hashchange",()=>{const el=document.getElementById(location.hash.slice(1));if(!el&&location.hash){filt.status="すべて";filt.tier="";filt.day="";render()}else el?.scrollIntoView()});
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>note("カードを読み込めていません。しばらくすると表示されることがあります。"),10000);
+  try{db=await claude.use("db")}catch(e){db=null}
+  if(!db){clearTimeout(timer);$("#run").textContent="カードを読み込めません（サインインが必要です）。";return}
+  db.collection("cards").orderBy("no","desc").limit(1000).onSnapshot(s=>{
+    cards=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(!s.metadata.fromCache){clearTimeout(timer);note("")}
+    render();
+  },err=>{clearTimeout(timer);note("カードを読み込めませんでした（"+err.code+"）。")});
+  db.collection("runs").orderBy("date","desc").limit(1).onSnapshot(s=>{runs=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderRun()},()=>{});
+  db.doc("meta/site").onSnapshot(s=>{site=s.exists?s.data():{}},()=>{});
+})();
+}
+</script>
+</body>
+</html>

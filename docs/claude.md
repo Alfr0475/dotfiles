@@ -6,7 +6,7 @@
 | --- | --- |
 | `CLAUDE.md` | 全プロジェクト共通の行動指針 |
 | `settings.json` | モデルと effort の設定、hook の登録、`env` による Mod の読み込み |
-| `skills/` | 自作スキル（`join-project`, `verification-items`, 開発フローの `dd-*`） |
+| `skills/` | 自作スキル（`join-project`, `verification-items`, `tax-calendar`, `claude-scout`, 開発フローの `dd-*`） |
 | `agents/` | 自作サブエージェント（`executor`） |
 | `hooks/` | Claude Code の hook から呼ばれるスクリプト |
 | `mods/` | 自作 Mod（`usage-limits`）。`settings.json` の `env.CLAUDE_CODE_PLUGIN_DIRS` で読み込む |
@@ -202,6 +202,28 @@ claude plugin test src/claude/mods/usage-limits
 
 旧方式（`hooks/session-retitle.sh`。`Stop` hook が Haiku を裏で呼んで名前を作っていた）の
 状態 `~/.claude/session-titles/` は使っていない。消してよい。
+
+## 採用窓口（`claude-scout` スキル）
+
+X に流れた Claude 関連の日本語ポストを毎朝集め、自分の使い方に効くものを 1 日 10 枚ほどの
+カードにして private な Artifact「Claude 採用窓口」に並べる。自動で適用はしない。
+手順の本体は `skills/claude-scout/SKILL.md`。
+
+- **定期実行はクラウドの定期タスク**（毎日 7:00 JST、対象リポジトリはこの dotfiles）。
+  依頼文は「`SKILL.md` を読んでそのとおりに動く」だけにして、中身は git で管理する。
+  クラウドは push 済みの内容しか見えないので、スキルを直したら push する
+- **トークンはサブスクリプションの枠**。API キーは使わない。検索・いいね/ブックマークの閾値・
+  日本語判定・取り込み済みの除外は `collect.py`（標準ライブラリだけの Python）がやり、
+  Claude は残った 25 件ほどの判定と要約だけをする
+- **状態は Artifact の DB にだけ持つ**。クラウドはリポジトリに書かない。
+  ページ（`page.html`）は開いたときに DB を読んで描くので、毎朝は DB に書くだけで出し直さない
+- **slug をリポジトリに書かない**（public なので）。`config.json` のタイトルで自分の Artifact を探す
+- **クラウド専用の環境**を使う。許可ドメインは `search.yahoo.co.jp`・`api.fxtwitter.com`・
+  `pbs.twimg.com`（画像）。ほかのクラウドセッションに外への出口を開けないため、Default 環境には入れない
+- Artifact のツールは場所で名前が違う（ローカルは `mcp__claude-artifacts__*`、クラウドは
+  組み込みの `Artifact` / `ArtifactData`）。対応は `SKILL.md` に書いてある
+- 採用相談：カードのボタンで相談文をコピーし、dotfiles の Claude Code に貼る。相談した
+  セッションが dotfiles を変えたら、DB でそのカードを「採用」にしてコミットの URL を残す
 
 ## ログの棚卸し（cclens）
 
