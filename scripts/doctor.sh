@@ -213,12 +213,16 @@ if [ -e "$HOMEBREW_PREFIX/bin/claude" ]; then
   log_warn "brew 版の claude が残っている -> brew uninstall --cask claude-code"
   note_problem
 fi
-# macOS 標準の /bin/bash は 3.2 で、連想配列や mapfile が使えない。Claude Code が
-# 書いて走らせる bash スクリプトのために Brewfile で 5 系を入れている。
-if [ -x "$HOMEBREW_PREFIX/bin/bash" ] && [ "$("$HOMEBREW_PREFIX/bin/bash" -c 'echo "${BASH_VERSINFO[0]}"')" -ge 5 ] 2>/dev/null; then
-  log_ok "bash $("$HOMEBREW_PREFIX/bin/bash" -c 'echo "$BASH_VERSION"') ($(tilde "$HOMEBREW_PREFIX/bin/bash"))"
+# Bash ツールは src/.zshenv の CLAUDE_CODE_SHELL で Homebrew の bash 5 系を使う
+# （macOS 標準の /bin/bash は 3.2）。新しい zsh から見た値を確かめる（docs/claude.md）。
+cc_shell="$(zsh -c 'printf %s "$CLAUDE_CODE_SHELL"' 2>/dev/null)"
+if [ -z "$cc_shell" ]; then
+  log_warn "CLAUDE_CODE_SHELL が未設定（Bash ツールが zsh で動く）-> make brew で bash を入れる"
+  note_problem
+elif [ "$("$cc_shell" -c 'echo "${BASH_VERSINFO[0]}"' 2>/dev/null)" -ge 5 ] 2>/dev/null; then
+  log_ok "Bash ツールのシェル = $(tilde "$cc_shell") (bash $("$cc_shell" -c 'echo "$BASH_VERSION"'))"
 else
-  log_warn "$(tilde "$HOMEBREW_PREFIX/bin/bash") が無いか 5 系でない -> make brew"
+  log_warn "CLAUDE_CODE_SHELL=$(tilde "$cc_shell") が bash 5 系でない -> make brew"
   note_problem
 fi
 # ~/.claude は Claude Code 自身が会話ログを書き込むため、ディレクトリ全体は

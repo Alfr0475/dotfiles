@@ -24,6 +24,21 @@ Homebrew の cask や npm は使わない。`~/.local/bin` は `src/.zshenv` で
 brew / npm 版が残っていれば `make claude` と `make doctor` が警告する
 （利用中のセッションを壊しうるので削除は手動）。
 
+## Bash ツールのシェル（bash 5 系）
+
+Bash ツールは既定で `$SHELL`（zsh）を使う。これを Homebrew の bash 5 系（`etc/Brewfile`）に
+切り替えるため、`src/.zshenv` で `CLAUDE_CODE_SHELL=$HOMEBREW_PREFIX/bin/bash` を設定している。
+macOS 標準の `/bin/bash` は 3.2 で、連想配列や `mapfile` が使えず、Claude Code 自身も
+古い bash では一部のコマンドを拒む。
+
+- `settings.json` の `env` に書かないのは、prefix がマシンで違う（`~/.homebrew` か
+  `/opt/homebrew`）のに、`env` では変数を展開できないため
+- `.zshenv` は Desktop・VSCode・端末のどこから起動しても読まれる。変えたあとは
+  Claude Code を起動し直すと効く
+- bash は `~/.zshrc` を読まないので、`rm` → `rmtrash` などの対話用エイリアスは効かない
+  （zsh のときも非対話なので同じ）。PATH は起動元の環境を引き継ぐ
+- `make doctor` が、zsh から見た `CLAUDE_CODE_SHELL` が bash 5 系を指しているかを確かめる
+
 ## サブエージェント
 
 上位モデル（メインループ）が調査・判断・指示書の作成までを行い、実際の変更を
