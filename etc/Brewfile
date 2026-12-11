@@ -29,6 +29,7 @@ brew "dfc"                           # df の代替
 brew "coreutils"                     # GNU coreutils (macOS のコマンドは古い)
 brew "source-highlight"              # source-highlight (ソースコードのシンタックスハイライト)
 brew "lesspipe"                      # lesspipe (less の前処理)
+brew "bash"                          # bash 5 系（macOS 標準は 3.2。Claude Code が走らせる bash スクリプト用）
 
 #------------------------------------------------------------------------------
 # GUI / フォント

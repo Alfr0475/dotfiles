@@ -213,6 +213,14 @@ if [ -e "$HOMEBREW_PREFIX/bin/claude" ]; then
   log_warn "brew 版の claude が残っている -> brew uninstall --cask claude-code"
   note_problem
 fi
+# macOS 標準の /bin/bash は 3.2 で、連想配列や mapfile が使えない。Claude Code が
+# 書いて走らせる bash スクリプトのために Brewfile で 5 系を入れている。
+if [ -x "$HOMEBREW_PREFIX/bin/bash" ] && [ "$("$HOMEBREW_PREFIX/bin/bash" -c 'echo "${BASH_VERSINFO[0]}"')" -ge 5 ] 2>/dev/null; then
+  log_ok "bash $("$HOMEBREW_PREFIX/bin/bash" -c 'echo "$BASH_VERSION"') ($(tilde "$HOMEBREW_PREFIX/bin/bash"))"
+else
+  log_warn "$(tilde "$HOMEBREW_PREFIX/bin/bash") が無いか 5 系でない -> make brew"
+  note_problem
+fi
 # ~/.claude は Claude Code 自身が会話ログを書き込むため、ディレクトリ全体は
 # リンクにせず中身を個別にリンクしている（make claude / claude-install.sh）。
 CLAUDE_SRC="$SRC_DIR/claude"
